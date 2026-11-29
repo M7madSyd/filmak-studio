@@ -11,7 +11,7 @@ for l in open(os.path.expanduser("~/projects/.filmak_env")):
     if l.startswith("export "):
         k, v = l[7:].strip().split("=", 1); env[k] = v
 U, K, S = env["SB_URL"], env["SB_ANON"], env["FM_WORKER"]
-H = {"apikey": K, "Authorization": "Bearer " + K, "Content-Type": "application/json"}
+H = {"apikey": K, "Content-Type": "application/json"}
 def rpc(n, b):
     r = requests.post(f"{U}/rest/v1/rpc/{n}", headers=H, json=b, timeout=60); r.raise_for_status(); return r.json() if r.text else None
 def upd(j, st, prog, url=None, err=None):
@@ -22,9 +22,9 @@ if c == "next":
 elif c == "progress": upd(sys.argv[2], "processing", sys.argv[3])
 elif c == "fail": upd(sys.argv[2], "error", "فشل", None, sys.argv[3])
 elif c == "publish":
-    j, f = sys.argv[2], sys.argv[3]; name = f"{j}.mp4"
+    j, f = sys.argv[2], sys.argv[3]; import time; name = f"{j}-{int(time.time())}.mp4"
     with open(f, "rb") as fh:
-        r = requests.post(f"{U}/storage/v1/object/videos/{name}", headers={"apikey": K, "Authorization": "Bearer " + K, "Content-Type": "video/mp4", "x-upsert": "true"}, data=fh, timeout=600)
+        r = requests.post(f"{U}/storage/v1/object/videos/{name}", headers={"apikey": K, "Content-Type": "video/mp4"}, data=fh, timeout=600)
     r.raise_for_status()
     upd(j, "done", "جاهز", f"{U}/storage/v1/object/public/videos/{name}")
     print("published", f"{U}/storage/v1/object/public/videos/{name}")

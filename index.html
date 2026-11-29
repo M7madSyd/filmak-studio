@@ -27,11 +27,11 @@ small{color:#889}
 <small>الفيديو بياخد وقت لحد ما يتجهز. الصفحة بتتحدث لوحدها.</small>
 </main>
 <script>
-var U="https://yblbwoxtfdutjuaiiipl.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlibGJ3b3h0ZmR1dGp1YWlpaXBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjA1NDMsImV4cCI6MjExMTUzNjU0M30.zb8jW5-7IrKuKvhsD-_aoIOJ-BPkLQ2L_FKM4qLn18Y";
+var U="https://yblbwoxtfdutjuaiiipl.supabase.co",K="sb_publishable_brn17WD6HeicaVp_1up--A_jGArxHIY";
 var $=function(i){return document.getElementById(i)};
 var ST={queued:"في الانتظار",processing:"بيتعمل",done:"جاهز",error:"فشل"};
 $("code").value=localStorage.getItem("fm_code")||"";
-function rpc(n,b){return fetch(U+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||"error");return j})})}
+function rpc(n,b){return fetch(U+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||"error");return j})})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(js){$("list").innerHTML=js.map(function(j){var v=j.video_url?'<video controls preload="metadata" playsinline src="'+esc(j.video_url)+'"></video><a href="'+esc(j.video_url)+'" style="color:#9cf">تحميل</a>':"";
 return '<div class="card"><span class="st '+esc(j.status)+'">'+(ST[j.status]||esc(j.status))+'</span><div class="p">'+esc(j.prompt)+'</div>'+(j.progress&&j.status!="done"?'<small>'+esc(j.progress)+'</small>':"")+(j.error?'<div class="msg">'+esc(j.error)+'</div>':"")+v+'</div>'}).join("")}
