@@ -145,6 +145,20 @@ def end_frame(path):
 async def tts(text, voice, out):
     await edge_tts.Communicate(text, voice).save(out)
 
+def tts_cli(text, voice, out):
+    """Robust TTS via the edge-tts CLI with retries (the python lib flakes with NoAudioReceived)."""
+    import time
+    t = text.rstrip()
+    if not t.endswith((".", "!", "?", ":")):
+        t += "."
+    exe = os.path.expanduser("~/.local/bin/edge-tts")
+    for attempt in range(12):
+        subprocess.run([exe, "--voice", voice, "--text", t, "--write-media", out], capture_output=True)
+        if os.path.exists(out) and os.path.getsize(out) > 0:
+            return
+        time.sleep(2 + attempt * 2)
+    raise RuntimeError("TTS failed after retries: " + text[:40])
+
 def dur(p):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).strip())
 
@@ -206,7 +220,7 @@ def main(spec_path, out):
             subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{d:.2f}", aud])
         else:
             aud = f"{tmp}/{n}.mp3"
-            asyncio.run(tts(payload["text"], voice, aud))
+            tts_cli(payload["text"], voice, aud)
             scene_frame(payload["text"], payload.get("kicker"), n - (1 if spec.get("title") else 0), png, payload.get("image"))
             d = dur(aud) + 0.35
         clip_from(png, aud, d, n % 4, mp4)
