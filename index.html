@@ -21,6 +21,8 @@ small{color:#889}
 <body><main>
 <h1>filmak 🎬</h1><p class="sub">اكتب فكرة الفيديو وهنعمله لك</p>
 <div class="card"><label>كود الدخول</label><input id="code" type="password" autocomplete="off" placeholder="film-xxxxxx"></div>
+<div class="card"><label>عنوان الفيديو (اختياري)</label><input id="t" placeholder="مثال: حكاية قهوة آخر الشارع"></div>
+<div class="card"><label>الصوت</label><select id="v" style="width:100%;font:inherit;border-radius:10px;border:1px solid #38406a;background:#0f1220;color:#eef;padding:10px"><option value="salma">سلمى (صوت ست)</option><option value="shakir">شاكر (صوت راجل)</option></select></div>
 <div class="card"><label>الفكرة (برومبت)</label><textarea id="p" placeholder="مثال: فيديو دقيقة عن حكاية قهوة آخر الشارع..."></textarea>
 <button id="go">ابعت الطلب</button><div class="msg" id="msg"></div></div>
 <div id="list"></div>
@@ -34,9 +36,11 @@ $("code").value=localStorage.getItem("fm_code")||"";
 function rpc(n,b){return fetch(U+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||"error");return j})})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(js){$("list").innerHTML=js.map(function(j){var v=j.video_url?'<video controls preload="metadata" playsinline src="'+esc(j.video_url)+'"></video><a href="'+esc(j.video_url)+'" style="color:#9cf">تحميل</a>':"";
-return '<div class="card"><span class="st '+esc(j.status)+'">'+(ST[j.status]||esc(j.status))+'</span><div class="p">'+esc(j.prompt)+'</div>'+(j.progress&&j.status!="done"?'<small>'+esc(j.progress)+'</small>':"")+(j.error?'<div class="msg">'+esc(j.error)+'</div>':"")+v+'</div>'}).join("")}
+var pt=esc(String(j.prompt||"").replace(/^\s*(\[[^\]]*\]\s*)+/,""));
+return '<div class="card"><span class="st '+esc(j.status)+'">'+(ST[j.status]||esc(j.status))+'</span><div class="p">'+pt+'</div>'+(j.progress&&j.status!="done"?'<small>'+esc(j.progress)+'</small>':"")+(j.error?'<div class="msg">'+esc(j.error)+'</div>':"")+v+'</div>'}).join("")}
 function load(){var c=$("code").value.trim();if(!c)return;rpc("list_jobs",{code:c}).then(function(js){localStorage.setItem("fm_code",c);render(js);$("msg").textContent=""}).catch(function(e){$("msg").textContent=e.message=="bad_code"?"الكود غلط":"مشكلة في الاتصال"})}
-$("go").onclick=function(){var c=$("code").value.trim(),p=$("p").value.trim();if(!c||p.length<3){$("msg").textContent="اكتب الكود والفكرة";return}
-$("go").disabled=true;rpc("submit_job",{code:c,p:p}).then(function(){$("p").value="";$("msg").textContent="اتبعت ✅";load()}).catch(function(e){$("msg").textContent=e.message=="bad_code"?"الكود غلط":"مشكلة: "+e.message}).then(function(){$("go").disabled=false})};
+$("go").onclick=function(){var c=$("code").value.trim(),p=$("p").value.trim(),t=$("t").value.trim(),v=$("v").value;if(!c||p.length<3){$("msg").textContent="اكتب الكود والفكرة";return}
+var full=(t?"[عنوان:"+t+"] ":"")+"[صوت:"+v+"] "+p;
+$("go").disabled=true;rpc("submit_job",{code:c,p:full}).then(function(){$("p").value="";$("msg").textContent="اتبعت ✅";load()}).catch(function(e){$("msg").textContent=e.message=="bad_code"?"الكود غلط":"مشكلة: "+e.message}).then(function(){$("go").disabled=false})};
 $("code").onchange=load;load();setInterval(load,8000);
 </script></body></html>
